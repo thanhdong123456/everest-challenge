@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everest Challenge</title>
+<meta name="claude:search" content="A cartoon classroom quiz game where Nam climbs Mount Everest from Base Camp to the summit, collecting trekking gear (backpack, suncream, plaster, compass, sleeping bag) with each correct answer. Five fill-in-the-blank English questions, 10 seconds each, with an altitude ruler, item inventory, stage dots and slips counter. Four colour teams play on phones; a teacher screen makes a QR code and ranks the teams on a leaderboard podium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#dcecfa;--navy:#1f2b46;--ink:#1f2b46;--muted:#5d6c86;--line:#c3d6ea;--red:#e5484d;--yellow:#ffd23f;--green:#39b26b;--blue:#6aa8f0;--coral:#f2877a;--team:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bal{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{background:#fff;border:3px solid var(--navy);border-radius:26px;box-shadow:0 8px 0 var(--navy);padding:18px}
+.btn{min-height:52px;border-radius:16px;border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy);background:var(--yellow);font:800 19px "Baloo 2",sans-serif;padding:4px 22px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy)}
+.btn.w{background:#fff}
+.scr{display:none}.scr.on{display:block}
+.vi{font-weight:700;color:var(--muted);font-size:.8em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-backpack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V4.5a3 3 0 0 1 6 0V6"/><path d="M5.5 11a6.5 6.5 0 0 1 13 0v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z"/><rect x="8.5" y="14" width="7" height="4.5" rx="1.5"/></g></symbol>
+  <symbol id="i-suncream" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="4" rx="1"/><rect x="6.5" y="6.5" width="11" height="15" rx="2.5"/><path d="M12 11v6M9 14h6"/></g></symbol>
+  <symbol id="i-plaster" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><rect x="9" y="8" width="6" height="8"/></g></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></g></symbol>
+  <symbol id="i-sleepingbag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7.5" width="20" height="9" rx="4.5"/><circle cx="6.5" cy="12" r="1.8"/><path d="M10.5 12h8" stroke-dasharray="2 2"/></g></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21l7-12 4 6 3-4 6 10z"/><path d="M13 9V2.5l5 2-5 2"/></g></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- HOME -->
+<style>
+#home{min-height:100dvh;padding:20px 16px;display:none;place-items:center}
+#home.on{display:grid}
+.hero{width:100%;max-width:620px;text-align:center;display:grid;gap:14px}
+.hero h1{font-size:clamp(40px,8vw,56px)}
+.hero p{margin:0}
+.mini{width:100%;max-width:360px;margin:0 auto;display:block}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tb{min-height:96px;border-radius:20px;border:3px solid var(--navy);box-shadow:0 6px 0 var(--navy);color:#fff;font:800 24px "Baloo 2",sans-serif;text-shadow:0 2px 0 #0003}
+.tb small{display:block;font:800 15px Nunito,sans-serif;opacity:.95}
+.tb:active{transform:translateY(4px);box-shadow:0 2px 0 var(--navy)}
+.tlink{font-weight:800;text-decoration:underline;min-height:44px;color:var(--muted)}
+</style>
+<section id="home" class="scr on">
+  <div class="hero card">
+    <svg class="mini" viewBox="0 0 360 150" aria-hidden="true">
+      <circle cx="60" cy="40" r="22" fill="#ffe680"/>
+      <polygon points="0,150 90,70 150,120 230,18 360,150" fill="#8a95a6" stroke="#1f2b46" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="230,18 200,56 214,52 224,64 236,52 252,60" fill="#fff" stroke="#1f2b46" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="230" y1="18" x2="230" y2="-2" stroke="#1f2b46" stroke-width="3"/><polygon points="230,-2 254,5 230,12" fill="#e5484d"/>
+    </svg>
+    <h1>Everest Challenge</h1>
+    <p class="vi" style="font-size:16px">Global Success 6 · Unit 5 · Lesson 4 · Things to take</p>
+    <p style="font-weight:800">Chọn đội của em để bắt đầu leo núi cùng Nam!</p>
+    <div class="teams" id="teams"></div>
+    <button class="tlink" id="toTeacher">Giáo viên: mã QR và bảng xếp hạng</button>
+  </div>
+</section>
+
+<!-- GAME -->
+<style>
+#game{padding:14px;max-width:1240px;margin:0 auto}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);grid-template-areas:"mtn" "qcard" "inv"}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,44fr) minmax(0,56fr);grid-template-areas:"mtn inv" "mtn qcard";align-items:start}
+  .mtn{position:sticky;top:14px;height:calc(100dvh - 36px)!important}}
+.mtn{grid-area:mtn;position:relative;height:36dvh;min-height:260px;border:3px solid var(--navy);border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#78acdf 0%,#a9cdef 70%,#dde8f1 86%)}
+.mtn svg{display:block;width:100%;height:100%}
+.lbl{font:800 13px "Baloo 2",sans-serif;fill:#fff;stroke:var(--navy);stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}
+#climber{transition:transform 1.2s cubic-bezier(.45,0,.3,1)}
+#altMk{transition:transform 1.2s cubic-bezier(.45,0,.3,1)}
+.cl-in{animation:bob .55s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+.slip .cl-in{animation:slip .9s ease}
+@keyframes slip{30%{transform:translate(-8px,10px) rotate(-14deg)}100%{transform:none}}
+.item{transition:opacity .5s,transform .5s;transform-box:fill-box;transform-origin:center}
+.item.got{opacity:0;transform:scale(1.8)}
+.item.miss{opacity:.45}
+.mtn.shake{animation:shake .5s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
+.flake{position:absolute;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translate(-50px,105dvh)}}
+#flagReal{transition:opacity .4s}
+</style>
+<section id="game" class="scr">
+<div class="grid">
+  <div class="mtn" id="mtn">
+    <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet" aria-label="Núi Everest, đường leo và nhân vật Nam">
+      <circle cx="105" cy="60" r="46" fill="#fff6c4" opacity=".45"/><circle cx="105" cy="60" r="30" fill="#ffe680"/>
+      <g fill="#fff"><ellipse cx="330" cy="92" rx="40" ry="11"/><ellipse cx="350" cy="84" rx="22" ry="12"/><ellipse cx="88" cy="214" rx="32" ry="12"/><ellipse cx="104" cy="204" rx="20" ry="13"/></g>
+      <polygon points="-10,520 -10,330 60,260 130,330 190,280 260,350 340,250 410,300 410,520" fill="#b3c8de"/>
+      <polygon points="-10,520 70,395 150,255 270,62 330,195 410,330 410,520" fill="#8a95a6" stroke="#1f2b46" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="270,62 298,240 262,520 410,520 410,330 330,195" fill="#6f7a8c"/>
+      <polygon points="70,395 150,255 270,62 263,90 160,268 84,398" fill="#f3f6fb"/>
+      <polygon points="270,62 236,118 250,114 260,132 272,114 286,134 298,112 312,120" fill="#fff" stroke="#1f2b46" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M118,330 q40,-18 76,4 q-30,28 -76,-4z M262,244 q36,-14 62,8 q-32,22 -62,-8z" fill="#e6edf5"/>
+      <path d="M-10,458 Q110,438 210,462 T410,452 V520 H-10z" fill="#dde8f1" stroke="#1f2b46" stroke-width="3"/>
+      <line x1="34" y1="468" x2="34" y2="66" stroke="#fff" stroke-width="3" opacity=".8"/>
+      <g id="ruler"></g>
+      <line x1="34" y1="166" x2="300" y2="166" stroke="#e5484d" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>
+      <text x="300" y="182" text-anchor="middle" class="lbl" style="fill:#ffb3a8">Death zone 8,000 m+</text>
+      <polyline id="trailBg" fill="none" stroke="#1f2b46" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/>
+      <polyline id="trail" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="7 6" stroke-linejoin="round"/>
+      <g id="tents"></g>
+      <g id="items"></g>
+      <rect x="252" y="20" width="44" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+      <g id="flagReal" opacity="0"><line x1="272" y1="64" x2="272" y2="24" stroke="#1f2b46" stroke-width="3"/><polygon id="flagC" points="272,24 298,32 272,40" fill="#e5484d" stroke="#1f2b46" stroke-width="2" stroke-linejoin="round"/></g>
+      <g id="baseTents"></g>
+      <polygon id="altMk" points="18,-7 30,0 18,7" fill="#ffd23f" stroke="#1f2b46" stroke-width="2"/>
+      <g id="climber">
+        <g transform="scale(1.35)"><g class="cl-in" id="clIn">
+          <ellipse cx="0" cy="1" rx="13" ry="3" fill="#1f2b46" opacity=".25"/>
+          <g stroke="#1f2b46" stroke-width="1.6" stroke-linejoin="round">
+            <rect x="-7" y="-17" width="5.5" height="15" rx="2" fill="#3b4660"/><rect x="1.5" y="-17" width="5.5" height="15" rx="2" fill="#3b4660"/>
+            <rect x="-9" y="-4" width="8" height="5" rx="2" fill="#5a3b22"/><rect x="1" y="-4" width="8" height="5" rx="2" fill="#5a3b22"/>
+            <path d="M-8,-30 L-15,-41" stroke-width="5.5" stroke-linecap="round" class="tc" stroke="var(--team)"/>
+            <path d="M8,-30 L15,-41" stroke-width="5.5" stroke-linecap="round" class="tc" stroke="var(--team)"/>
+            <circle cx="-15.5" cy="-42" r="3.4" fill="#ffd7b0"/><circle cx="15.5" cy="-42" r="3.4" fill="#ffd7b0"/>
+            <rect x="-10" y="-35" width="20" height="20" rx="6" fill="var(--team)"/>
+            <polygon points="0,-29 1.6,-25.5 5,-25.2 2.4,-23 3.2,-19.6 0,-21.4 -3.2,-19.6 -2.4,-23 -5,-25.2 -1.6,-25.5" fill="#ffd23f" stroke-width="0"/>
+            <circle cx="0" cy="-43" r="8.5" fill="#ffd7b0"/>
+            <rect x="-7.5" y="-46.5" width="15" height="5.5" rx="2.7" fill="#1f2b46"/>
+            <circle cx="-3.5" cy="-43.8" r="1.6" fill="#fff" stroke-width="0"/><circle cx="3.5" cy="-43.8" r="1.6" fill="#fff" stroke-width="0"/>
+            <path d="M-3,-38.5 q3,2.4 6,0" fill="none"/>
+            <path d="M-9,-46 a9,9 0 0 1 18,0 z" fill="#ffd23f"/>
+            <rect x="-9.5" y="-48" width="19" height="3.6" rx="1.8" fill="var(--team)"/>
+            <circle cx="0" cy="-55.5" r="3" fill="#fff"/>
+          </g>
+        </g></g>
+      </g>
+    </svg>
+  </div>
+
+  <style>
+  .inv{grid-area:inv;display:grid;gap:14px}
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .tile{border:2.5px dashed var(--line);border-radius:16px;padding:10px 4px 8px;text-align:center;color:#9aaccb;background:#f3f8fd;font:800 14px "Baloo 2",sans-serif;line-height:1.1;position:relative}
+  .tile svg{width:34px;height:34px;display:block;margin:0 auto 4px}
+  .tile .qm{display:block;height:34px;margin:0 auto 4px;font:800 30px/34px "Baloo 2",sans-serif}
+  .tile.now{border:3px solid var(--red);color:var(--navy);background:#fff}
+  .tile.got{border:3px solid var(--green);background:#e7f7ee;color:var(--navy)}
+  .tile.miss{border-color:#f3b7b9;background:#fff3f3;color:#c47a7d}
+  .tile.miss svg{opacity:.6}
+  .tile.got::after{content:"✓";position:absolute;top:-10px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;border:2px solid var(--navy);font-size:14px;display:grid;place-items:center}
+  .stats{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font:700 20px "Baloo 2",sans-serif;color:#4a5d80}
+  .stats b{color:var(--navy);font-size:24px;margin-left:6px}
+  .stats .vi{font-family:Nunito,sans-serif;font-size:13px;margin-left:4px}
+  .ihead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .tchip{border:3px solid var(--navy);border-radius:999px;padding:2px 14px;color:#fff;background:var(--team);font:800 16px "Baloo 2",sans-serif}
+  @media(max-width:520px){.tile{font-size:11.5px;padding:8px 2px 6px}.tile svg{width:26px;height:26px}.stats{font-size:16px}.stats b{font-size:19px}}
+  </style>
+  <div class="inv card">
+    <div class="ihead"><h3 style="font-size:22px">Nam's packing list <span class="vi">đồ cần mang</span></h3><span class="tchip" id="tchip">Đội</span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="stats">
+      <span>Questions<span class="vi">câu hỏi</span><b id="sQ">0</b></span>
+      <span>Slips<span class="vi">lần trượt</span><b id="sS">0</b></span>
+      <span>Score<span class="vi">điểm</span><b id="sP">0</b></span>
+      <span>Time<span class="vi">thời gian</span><b id="sT">0:00</b></span>
+    </div>
+  </div>
+
+  <style>
+  .qcard{grid-area:qcard;display:grid;gap:14px;position:relative}
+  .qtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dots{display:flex;gap:8px}
+  .dot{width:38px;height:38px;border-radius:50%;border:2.5px dashed var(--line);display:grid;place-items:center;font:800 17px "Baloo 2",sans-serif;color:#6c80a3;background:#f3f8fd}
+  .dot.now{border:3px solid var(--red);color:var(--navy);background:#fff}
+  .dot.got{border:3px solid var(--navy);background:var(--green);color:#fff}
+  .dot.miss{border:3px solid var(--navy);background:var(--coral);color:#fff}
+  .stage{font:800 18px "Baloo 2",sans-serif;color:#4a5d80;white-space:nowrap}
+  .timer{display:flex;align-items:center;gap:10px}
+  .bar{flex:1;height:14px;border-radius:99px;border:2.5px solid var(--navy);background:#eef3f9;overflow:hidden}
+  .bar i{display:block;height:100%;width:100%;background:var(--green)}
+  .sec{font:800 30px "Baloo 2",sans-serif;width:46px;text-align:center}
+  .mission{display:flex;align-items:center;gap:14px;border:2.5px solid #b9d3ee;background:#eef6fe;border-radius:20px;padding:12px 14px}
+  .mico{flex:none;width:56px;height:56px;border-radius:50%;background:var(--yellow);border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);display:grid;place-items:center;color:var(--navy)}
+  .mico svg{width:32px;height:32px}
+  .mission h3{font-size:22px}
+  .mission p{margin:2px 0 0;font-weight:700;color:var(--muted)}
+  .kind{font:800 17px "Baloo 2",sans-serif;color:#4a5d80}
+  .qrow{display:flex;gap:12px;align-items:flex-start}
+  .q{flex:1;font:800 clamp(24px,3.4vw,36px)/1.25 "Baloo 2",sans-serif;margin:0}
+  .blank{display:inline-block;min-width:4.2em;padding:0 .25em;background:#f7e9a6;border-bottom:4px dashed var(--red);border-radius:8px 8px 0 0;color:var(--green);text-align:center}
+  .blank.fill{background:#d9f3e4;border-bottom-style:solid;border-color:var(--green)}
+  .spk{flex:none;width:58px;height:58px;border-radius:50%;background:var(--yellow);border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);display:grid;place-items:center;color:var(--navy)}
+  .spk svg{width:28px;height:28px}
+  .opts{display:grid;gap:12px}
+  .opt{display:flex;align-items:center;gap:14px;min-height:64px;border:3px solid var(--navy);border-radius:18px;box-shadow:0 5px 0 var(--navy);background:#fff;padding:6px 14px;font:800 24px "Baloo 2",sans-serif;text-align:left;transition:transform .08s,background .15s}
+  .opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--navy)}
+  .opt b{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--navy);display:grid;place-items:center;font-size:20px}
+  .opt.ok{background:#c9f0d9}.opt.bad{background:#fdd3d4}
+  .opt:disabled{cursor:default}
+  .opt.dim{opacity:.55}
+  .msg{min-height:30px;margin:0;text-align:center;font:800 20px "Baloo 2",sans-serif}
+  .msg.ok{color:#1f8a4c}.msg.bad{color:var(--red)}
+  @media(max-width:620px){.opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opt{font-size:19px;min-height:56px;padding:4px 10px;gap:8px}.opt b{width:34px;height:34px;font-size:16px}
+    .mission{padding:8px 10px;gap:10px}.mico{width:44px;height:44px}.mico svg{width:24px;height:24px}.mission h3{font-size:18px}.mission p{font-size:14px}.dot{width:30px;height:30px;font-size:14px}.dots{gap:5px}.stage{font-size:15px}.spk{width:46px;height:46px}.qcard{gap:10px}}
+  .count{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#1f2b46cc}
+  .count.on{display:grid}
+  .count span{font:800 140px "Baloo 2",sans-serif;color:var(--yellow);text-shadow:0 8px 0 var(--navy)}
+  </style>
+  <div class="qcard card">
+    <div class="qtop"><div class="dots" id="dots"></div><span class="stage" id="stageLbl">STAGE 1 OF 5</span></div>
+    <div class="timer"><span class="bar"><i id="barFill"></i></span><span class="sec" id="sec">10</span></div>
+    <div class="mission"><span class="mico" id="mIco"></span><div><h3 id="mEn"></h3><p id="mVi"></p></div></div>
+    <div class="kind">Fill in the blank <span class="vi">Điền vào chỗ trống</span></div>
+    <div class="qrow"><p class="q" id="q"></p><button class="spk" id="spk" aria-label="Nghe câu hỏi"><svg><use href="#i-sound"/></svg></button></div>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg"></p>
+  </div>
+</div>
+<div class="count" id="count"><span id="countN">3</span></div>
+</section>
+
+<!-- END -->
+<style>
+#end{padding:20px 16px;min-height:100dvh}
+#end.on{display:grid;place-items:center}
+.endc{width:100%;max-width:640px;display:grid;gap:16px;text-align:center}
+.endc h2{font-size:clamp(34px,7vw,48px)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big div{border:3px solid var(--navy);border-radius:18px;padding:10px 4px;background:#f3f8fd}
+.big b{display:block;font:800 34px "Baloo 2",sans-serif;line-height:1.1}
+.big span{font-weight:800;color:var(--muted);font-size:14px}
+.report{border:3px dashed var(--red);border-radius:18px;padding:12px;font-weight:800;background:#fff6f6}
+.report b{font:800 26px "Baloo 2",sans-serif;display:block}
+.rev{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:6px}
+.rev li{border-radius:12px;padding:8px 12px;background:#e7f7ee;font-weight:700}
+.rev li.x{background:#fff0f0}
+.rev li em{font-style:normal;font-weight:800;color:#1f8a4c}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+</style>
+<section id="end" class="scr">
+  <div class="endc card">
+    <span class="tchip" id="eChip" style="justify-self:center">Đội</span>
+    <h2 id="eTitle">Chinh phục đỉnh Everest!</h2>
+    <p id="eSub" style="margin:0;font-weight:700;color:var(--muted)"></p>
+    <div class="tiles" id="eTiles"></div>
+    <div class="big">
+      <div><b id="eC">0/5</b><span>câu đúng</span></div>
+      <div><b id="eP">0</b><span>điểm</span></div>
+      <div><b id="eT">0:00</b><span>thời gian</span></div>
+    </div>
+    <div class="report">Báo cho thầy/cô để lên bảng xếp hạng:<b id="eRep"></b></div>
+    <ul class="rev" id="rev"></ul>
+    <div class="row"><button class="btn" id="again">Chơi lại</button><button class="btn w" id="toHome">Đổi đội</button></div>
+  </div>
+</section>
+
+<!-- TEACHER -->
+<style>
+#teacher{padding:16px;max-width:1240px;margin:0 auto}
+.tgrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.tgrid{grid-template-columns:minmax(0,38fr) minmax(0,62fr);align-items:start}}
+.tcard{display:grid;gap:12px}
+.tcard h2{font-size:30px}
+.steps{margin:0;padding-left:20px;font-weight:700;color:var(--muted)}
+.inp{width:100%;font:700 16px Nunito,sans-serif;padding:12px;border:3px solid var(--navy);border-radius:14px;background:#fff}
+.qrbox{border:3px dashed var(--line);border-radius:18px;padding:14px;display:grid;place-items:center;min-height:120px;text-align:center;font-weight:700;color:var(--muted)}
+#qr img,#qr canvas{width:min(80vw,300px)!important;height:auto!important}
+.entry{display:grid;gap:10px}
+.erow{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.erow input{width:100%;font:800 18px "Baloo 2",sans-serif;padding:8px;border:2.5px solid var(--navy);border-radius:12px;text-align:center;min-height:46px}
+.ehead{font-weight:800;color:var(--muted);font-size:13px;text-align:center}
+.ename{display:flex;align-items:center;gap:8px;font:800 18px "Baloo 2",sans-serif}
+.sw{flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--navy)}
+.podium{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;min-height:250px;padding-top:10px}
+.pcol{display:grid;justify-items:center;gap:6px;text-align:center}
+.pcol .who{font:800 17px "Baloo 2",sans-serif}
+.pcol .pts{font-weight:800;color:var(--muted);font-size:13px}
+.pbar{width:100%;border:3px solid var(--navy);border-bottom:0;border-radius:16px 16px 0 0;display:grid;justify-items:center;align-content:start;padding-top:8px;color:#fff;height:0;transition:height 1s cubic-bezier(.3,1.3,.5,1)}
+.pbar span{font:800 34px "Baloo 2",sans-serif;text-shadow:0 2px 0 #0004}
+.pbase{height:10px;background:var(--navy);border-radius:6px;margin-top:-10px}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rlist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border:3px solid var(--navy);border-radius:16px;padding:8px 12px;background:#fff}
+.rk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 20px "Baloo 2",sans-serif;border:3px solid var(--navy);background:var(--yellow)}
+.rlist .camp{font-weight:700;color:var(--muted);font-size:14px}
+.rlist .pt{font:800 22px "Baloo 2",sans-serif;text-align:right;line-height:1.1}
+.rlist .pt small{display:block;font:700 13px Nunito,sans-serif;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);font-weight:700;margin:0}
+</style>
+<section id="teacher" class="scr">
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:16px">
+    <h1 style="font-size:clamp(30px,5vw,44px)">Everest leaderboard</h1>
+    <button class="btn w" id="tBack">← Màn hình chọn đội</button>
+  </div>
+  <div class="tgrid">
+    <div class="tcard card">
+      <h2>1 · Mã QR</h2>
+      <ol class="steps">
+        <li>Trên claude.ai, bấm Share ở trang này, bật link công khai rồi copy link.</li>
+        <li>Dán link vào ô dưới, bấm “Tạo mã QR” và chiếu lên bảng.</li>
+        <li>Mỗi đội quét bằng 1 điện thoại và chọn màu đội mình.</li>
+      </ol>
+      <input class="inp" id="url" type="url" placeholder="https://claude.ai/artifact/..." autocomplete="off" aria-label="Link trò chơi">
+      <button class="btn" id="makeQr">Tạo mã QR</button>
+      <div class="qrbox"><div id="qr">Mã QR sẽ hiện ở đây</div></div>
+    </div>
+    <div class="tcard card">
+      <h2>2 · Bảng xếp hạng</h2>
+      <p class="hint">Khi xong, mỗi điện thoại hiện số câu đúng, điểm và thời gian. Nhập vào đây rồi bấm “Công bố”. Xếp theo điểm, nếu bằng điểm thì đội nhanh hơn đứng trên.</p>
+      <div class="entry" id="entry"></div>
+      <div class="row"><button class="btn" id="rankBtn">Công bố xếp hạng</button><button class="btn w" id="clearBtn">Xoá</button></div>
+      <div class="podium" id="podium" hidden></div>
+      <ol class="rlist" id="rlist"></ol>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const TEAMS=[{n:'Đội 1',c:'Đỏ',col:'#e5484d'},{n:'Đội 2',c:'Xanh dương',col:'#3d86e8'},{n:'Đội 3',c:'Xanh lá',col:'#2fa463'},{n:'Đội 4',c:'Vàng',col:'#f0a500'}];
+const ITEMS=[
+  {k:'backpack',en:'backpack',vi:'ba lô',ico:'i-backpack'},
+  {k:'suncream',en:'suncream',vi:'kem chống nắng',ico:'i-suncream'},
+  {k:'plaster',en:'plaster',vi:'băng dán cá nhân',ico:'i-plaster'},
+  {k:'compass',en:'compass',vi:'la bàn',ico:'i-compass'},
+  {k:'sleepingbag',en:'sleeping bag',vi:'túi ngủ',ico:'i-sleepingbag'}];
+const QS=[
+  {q:'We need a ___ to carry food, water and clothes.',o:['compass','plaster','backpack','sleeping bag'],a:2},
+  {q:'The sun is very hot on the snow. We must put on ___.',o:['suncream','sleeping bag','compass','backpack'],a:0},
+  {q:'Oh no! Nam cuts his hand on a rock. He needs a ___.',o:['backpack','compass','sleeping bag','plaster'],a:3},
+  {q:"It's foggy. We don't know the way. We must use a ___.",o:['plaster','compass','backpack','suncream'],a:1},
+  {q:"It's very cold at night in the tent. We need a ___ to sleep.",o:['suncream','plaster','sleeping bag','compass'],a:2}];
+const ALT=[5364,6065,6500,7200,7950,8849];
+const NAMES=['Base Camp','Camp 1','Camp 2','Camp 3','Camp 4','Summit'];
+const X=[78,195,118,238,172,272];
+const Y=ALT.map(a=>Math.round(468-(a-5364)/(8849-5364)*400));
+const ITEMPOS=[[165,446],[182,348],[218,318],[242,210],[192,112]];
+const LETTER=[['A','#f2877a'],['B','#7fb2f0'],['C','#7fd39e'],['D','#ffd23f']];
+const LIMIT=10;
+const $=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+let team=0,idx=0,score=0,pos=0,slips=0,res=[],tStart=0,raf=0,clock=0,qStart=0,locked=true,ac=null;
+
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+function beep(f,d,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* static scene */
+$('teams').innerHTML=TEAMS.map((t,i)=>`<button class="tb" data-t="${i}" style="background:${t.col}">${t.n}<small>${t.c}</small></button>`).join('');
+$('ruler').innerHTML=ALT.map((a,i)=>`<circle cx="34" cy="${Y[i]}" r="5" fill="#fff" stroke="#1f2b46" stroke-width="2.5"/><text x="44" y="${Y[i]+5}" class="lbl">${a.toLocaleString('en-US')} m</text>`).join('');
+const pts=X.map((x,i)=>x+','+Y[i]).join(' ');$('trail').setAttribute('points',pts);$('trailBg').setAttribute('points',pts);
+const TC=['#f39b4a','#ffd23f','#5b6fd6','#3fae5f'];
+$('tents').innerHTML=[1,2,3,4].map(i=>{const x=X[i],y=Y[i];return `<polygon points="${x-15},${y+2} ${x},${y-20} ${x+15},${y+2}" fill="${TC[i-1]}" stroke="#1f2b46" stroke-width="2.5" stroke-linejoin="round"/><polygon points="${x-4},${y+2} ${x},${y-8} ${x+4},${y+2}" fill="#1f2b46"/><text x="${x}" y="${y+22}" text-anchor="middle" class="lbl">${NAMES[i]}</text>`}).join('');
+$('baseTents').innerHTML=TEAMS.map((t,i)=>{const x=120+i*62,y=500;return `<polygon points="${x-16},${y} ${x},${y-22} ${x+16},${y}" fill="${t.col}" stroke="#1f2b46" stroke-width="2.5" stroke-linejoin="round"/><polygon points="${x-4},${y} ${x},${y-9} ${x+4},${y}" fill="#1f2b46"/>`}).join('')+`<text x="${X[0]}" y="${Y[0]+24}" text-anchor="middle" class="lbl">Base Camp</text>`;
+$('items').innerHTML=ITEMS.map((it,i)=>{const [x,y]=ITEMPOS[i];return `<g class="item" id="it${i}"><circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="#1f2b46" stroke-width="3"/><text x="${x}" y="${y+8}" text-anchor="middle" style="font:800 22px 'Baloo 2',sans-serif;fill:#1f2b46">?</text></g>`}).join('');
+$('dots').innerHTML=QS.map((_,i)=>`<span class="dot" id="d${i}">${i+1}</span>`).join('');
+const tileHTML=pre=>ITEMS.map((it,i)=>`<div class="tile" id="${pre}${i}"><span class="qm">?</span>???</div>`).join('');
+const reveal=(el,i)=>{el.innerHTML=`<svg><use href="#${ITEMS[i].ico}"/></svg>${ITEMS[i].en}`};
+$('tiles').innerHTML=tileHTML('t');$('eTiles').innerHTML=tileHTML('et');
+
+function moveTo(p,instant){
+  const c=$('climber'),m=$('altMk');
+  if(instant){c.style.transition=m.style.transition='none'}
+  c.setAttribute('transform',`translate(${X[p]-14} ${Y[p]+2})`);m.setAttribute('transform',`translate(0 ${Y[p]})`);
+  if(instant){c.getBBox();requestAnimationFrame(()=>{c.style.transition=m.style.transition=''})}
+}
+moveTo(0,true);
+
+/* home / teacher nav */
+$('teams').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;team=+b.dataset.t;beep(660,.12);start()});
+$('toTeacher').onclick=()=>show('teacher');
+$('tBack').onclick=()=>show('home');
+$('toHome').onclick=()=>show('home');
+$('again').onclick=()=>{beep(660,.12);start()};
+
+function start(){
+  const t=TEAMS[team];document.documentElement.style.setProperty('--team',t.col);$('flagC').setAttribute('fill',t.col);
+  ['tchip','eChip'].forEach(id=>{$(id).textContent=t.n+' · '+t.c});
+  idx=0;score=0;pos=0;slips=0;res=[];
+  ITEMS.forEach((_,i)=>{const t=$('t'+i);t.className='tile';t.innerHTML='<span class="qm">?</span>???';$('it'+i).classList.remove('got','miss');$('d'+i).className='dot'});
+  $('flagReal').setAttribute('opacity',0);moveTo(0,true);upd();$('sT').textContent='0:00';
+  $('q').textContent='';$('opts').innerHTML='';$('msg').textContent='';$('mEn').textContent='Get ready!';$('mVi').textContent='Chuẩn bị leo núi nào!';$('mIco').innerHTML='';
+  show('game');
+  let n=3;const c=$('count');$('countN').textContent=n;c.classList.add('on');beep(520,.15);
+  const iv=setInterval(()=>{n--;if(n>0){$('countN').textContent=n;beep(520,.15)}else{clearInterval(iv);c.classList.remove('on');beep(880,.25);tStart=performance.now();clearInterval(clock);clock=setInterval(()=>{$('sT').textContent=fmt((performance.now()-tStart)/1000)},250);ask()}},800);
+}
+function upd(){$('sQ').textContent=res.length;$('sS').textContent=slips;$('sP').textContent=score}
+
+function qHTML(Q,fill){const [a,b]=Q.q.split('___');return `${a}<span class="blank${fill?' fill':''}">${fill?Q.o[Q.a]:'&nbsp;'}</span>${b}`}
+
+function ask(){
+  const Q=QS[idx],it=ITEMS[idx];locked=false;
+  $('d'+idx).className='dot now';$('t'+idx).className='tile now';
+  $('stageLbl').textContent=`STAGE ${idx+1} OF ${QS.length}`;
+  $('mIco').innerHTML='<svg><use href="#i-flag"/></svg>';
+  $('mEn').textContent=`Help Nam reach ${NAMES[idx+1]}!`;$('mVi').textContent=idx===4?'Giúp Nam lên tới đỉnh Everest nào!':`Giúp Nam leo lên ${NAMES[idx+1]} nào!`;
+  $('q').innerHTML=qHTML(Q,false);$('msg').textContent='';$('msg').className='msg';
+  $('opts').innerHTML=Q.o.map((o,i)=>`<button class="opt" data-i="${i}"><b style="background:${LETTER[i][1]}">${LETTER[i][0]}</b>${o}</button>`).join('');
+  qStart=performance.now();let last=LIMIT;
+  const tick=()=>{const left=Math.max(0,LIMIT-(performance.now()-qStart)/1000),f=$('barFill');
+    f.style.width=(left/LIMIT*100)+'%';f.style.background=left>6?'var(--green)':left>3?'var(--yellow)':'var(--red)';
+    const s=Math.ceil(left);$('sec').textContent=s;if(s<last&&s<=3&&s>0)beep(440,.08,'square');last=s;
+    if(left<=0){answer(-1);return}raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!locked)answer(+b.dataset.i)});
+
+function answer(i){
+  if(locked)return;locked=true;cancelAnimationFrame(raf);
+  const Q=QS[idx],it=ITEMS[idx],left=Math.max(0,LIMIT-(performance.now()-qStart)/1000),ok=i===Q.a;
+  const btns=[...$('opts').children];btns.forEach((b,k)=>{b.disabled=true;if(k!==Q.a&&k!==i)b.classList.add('dim')});
+  btns[Q.a].classList.add('ok');if(i>=0&&!ok)btns[i].classList.add('bad');
+  $('q').innerHTML=qHTML(Q,true);
+  const m=$('msg');
+  if(ok){const p=100+Math.round(left*10);score+=p;pos++;
+    $('it'+idx).classList.add('got');reveal($('t'+idx),idx);$('t'+idx).className='tile got';$('d'+idx).className='dot got';moveTo(pos);
+    m.textContent=`Great! Nam got the ${it.en}! +${p} điểm`;m.className='msg ok';beep(660,.12);setTimeout(()=>beep(990,.2),120)}
+  else{slips++;$('it'+idx).classList.add('miss');reveal($('t'+idx),idx);$('t'+idx).className='tile miss';$('d'+idx).className='dot miss';
+    m.textContent=(i<0?'Hết giờ! ':'Oops! ')+`Bão tuyết, Nam bị trượt. Đáp án: ${Q.o[Q.a]}`;m.className='msg bad';storm();beep(180,.4,'sawtooth')}
+  res.push({ok,pick:i});upd();
+  setTimeout(()=>{idx++;if(idx<QS.length)ask();else finish()},ok?2000:2600);
+}
+function storm(){const st=$('mtn');st.classList.remove('shake','slip');void st.offsetWidth;st.classList.add('shake','slip');
+  for(let k=0;k<34;k++){const f=document.createElement('i');f.className='flake';f.style.left=Math.random()*115+'%';f.style.animationDuration=(1+Math.random()*1.4)+'s';f.style.animationDelay=Math.random()*.5+'s';st.appendChild(f);setTimeout(()=>f.remove(),3000)}}
+
+function finish(){
+  clearInterval(clock);
+  const secs=Math.round((performance.now()-tStart)/1000),nOk=res.filter(r=>r.ok).length,top=pos===5;
+  $('sT').textContent=fmt(secs);
+  if(top){$('flagReal').setAttribute('opacity',1);[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.25),k*150))}
+  setTimeout(()=>{
+    $('eTitle').textContent=top?'Chinh phục đỉnh Everest!':`Nam dừng ở ${NAMES[pos]}`;
+    $('eSub').textContent=top?`Độ cao 8,849 m. Cả đội đã cắm cờ trên đỉnh núi!`:`Độ cao ${ALT[pos].toLocaleString('en-US')} m. Cần thêm ${5-pos} câu đúng để lên đỉnh.`;
+    ITEMS.forEach((_,i)=>{const e=$('et'+i);reveal(e,i);e.className='tile '+(res[i].ok?'got':'miss')});
+    $('eC').textContent=nOk+'/5';$('eP').textContent=score;$('eT').textContent=fmt(secs);
+    $('eRep').textContent=`${TEAMS[team].n}: ${nOk} câu · ${score} điểm · ${fmt(secs)}`;
+    $('rev').innerHTML=QS.map((Q,k)=>`<li class="${res[k].ok?'':'x'}">${k+1}. ${Q.q.replace('___','<em>'+Q.o[Q.a]+'</em>')}</li>`).join('');
+    show('end');
+  },top?1600:700);
+}
+
+/* speech */
+if(!('speechSynthesis' in window))$('spk').style.display='none';
+$('spk').onclick=()=>{try{const Q=QS[idx];if(!Q)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Q.q.replace('___','blank'));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+
+/* teacher: QR */
+$('makeQr').onclick=()=>{
+  const u=$('url').value.trim(),box=$('qr');box.textContent='';
+  if(!u){box.textContent='Hãy dán link trò chơi trước.';return}
+  if(!/^https:\/\//.test(u)||/claudeusercontent|sandbox|localhost|^file:/i.test(u)){box.textContent='Link này không mở được trên điện thoại. Hãy dán link copy từ nút Share (bắt đầu bằng https://claude.ai/...) hoặc link Netlify.';return}
+  if(!window.QRCode){box.textContent='Không tải được thư viện QR. Kiểm tra mạng rồi thử lại.';return}
+  new QRCode(box,{text:u,width:512,height:512,correctLevel:QRCode.CorrectLevel.M});
+};
+
+/* teacher: leaderboard */
+const KEY='everest-lb-v1';
+$('entry').innerHTML=`<div class="erow"><span></span><span class="ehead">Câu đúng</span><span class="ehead">Điểm</span><span class="ehead">Thời gian (m:ss)</span></div>`+
+  TEAMS.map((t,i)=>`<div class="erow"><span class="ename"><span class="sw" style="background:${t.col}"></span>${t.n}</span><input id="c${i}" inputmode="numeric" placeholder="0" aria-label="${t.n} câu đúng"><input id="p${i}" inputmode="numeric" placeholder="0" aria-label="${t.n} điểm"><input id="m${i}" inputmode="numeric" placeholder="0:00" aria-label="${t.n} thời gian"></div>`).join('');
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)s.forEach((r,i)=>{$('c'+i).value=r[0];$('p'+i).value=r[1];$('m'+i).value=r[2]})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(TEAMS.map((_,i)=>[$('c'+i).value,$('p'+i).value,$('m'+i).value])))}catch(e){}};
+$('entry').addEventListener('input',save);
+const secOf=v=>{v=String(v).trim();if(!v)return Infinity;if(v.includes(':')){const [a,b]=v.split(':');return (+a||0)*60+(+b||0)}return +v||Infinity};
+$('clearBtn').onclick=()=>{TEAMS.forEach((_,i)=>{$('c'+i).value=$('p'+i).value=$('m'+i).value=''});save();$('podium').hidden=true;$('rlist').innerHTML=''};
+$('rankBtn').onclick=()=>{
+  const rows=TEAMS.map((t,i)=>({t,c:Math.max(0,Math.min(5,parseInt($('c'+i).value)||0)),p:parseInt($('p'+i).value)||0,s:secOf($('m'+i).value)}))
+    .sort((a,b)=>b.p-a.p||a.s-b.s||b.c-a.c);
+  const order=[1,0,2,3],H=[210,160,120,85],pod=$('podium');pod.hidden=false;
+  pod.innerHTML=order.map(r=>{const x=rows[r];return `<div class="pcol"><span class="who">${x.t.n}</span><span class="pts">${x.p} điểm</span><div class="pbar" data-h="${H[r]}" style="background:${x.t.col}"><span>${r+1}</span></div></div>`}).join('')+'';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>pod.querySelectorAll('.pbar').forEach(b=>{b.style.height=b.dataset.h+'px'})));
+  $('rlist').innerHTML=rows.map((x,r)=>`<li><span class="rk" style="background:${r===0?'#ffd23f':r===1?'#dfe6ef':r===2?'#f3b982':'#fff'}">${r+1}</span><div><div class="ename"><span class="sw" style="background:${x.t.col}"></span>${x.t.n} · ${x.t.c}</div><div class="camp">${x.c}/5 câu · ${x.c===5?'Summit 8,849 m':NAMES[x.c]+' '+ALT[x.c].toLocaleString('en-US')+' m'}</div></div><div class="pt">${x.p}<small>${isFinite(x.s)?fmt(x.s):'--:--'}</small></div></li>`).join('');
+  [523,659,784].forEach((f,k)=>setTimeout(()=>beep(f,.2),k*140));
+};
+}
+</script>
+</body>
+</html>
